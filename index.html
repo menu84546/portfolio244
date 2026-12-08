@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة إنجاز | ENJAZ Admin</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f4f0;
+      --card: rgba(255, 255, 255, 0.88);
+      --border: rgba(197, 160, 89, 0.3);
+      --text: #1c2220;
+      --muted: #646d68;
+      --gold: #c5a059;
+      --danger: #dc2626;
+    }
+    [data-theme="dark"] {
+      --bg: #0b111a;
+      --card: rgba(18, 26, 38, 0.88);
+      --border: rgba(212, 175, 55, 0.25);
+      --text: #f4f3ef;
+      --muted: #9ca3af;
+      --gold: #d4af37;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    .glass {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+
+    #loginSection {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-box {
+      width: 100%;
+      max-width: 400px;
+      padding: 32px;
+      text-align: center;
+    }
+    .login-box img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      margin-bottom: 14px;
+    }
+
+    #dashboardSection { display: none; padding: 20px 5% 60px; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      margin-bottom: 24px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card { padding: 20px; text-align: center; }
+    .stat-card h3 { font-size: 2rem; color: var(--gold); }
+    .stat-card span { color: var(--muted); font-size: 0.9rem; font-weight: 700; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-bottom: 28px;
+    }
+    .panel { padding: 24px; }
+    .panel h2 { font-size: 1.25rem; color: var(--gold); margin-bottom: 16px; }
+
+    .field { margin-bottom: 12px; text-align: start; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .btn-gold { background: var(--gold); color: #0b111a; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; padding: 6px 11px; font-size: 0.78rem; }
+    .btn-sm { padding: 6px 11px; font-size: 0.78rem; }
+
+    .preview-img {
+      width: 100%;
+      max-height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 8px;
+      display: none;
+      border: 1px solid var(--gold);
+    }
+
+    .multi-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .thumb-box {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--gold);
+      height: 78px;
+    }
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .remove-thumb-btn {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(220, 38, 38, 0.92);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .cat-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .cat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+    }
+    .cat-row img {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--gold);
+      flex-shrink: 0;
+    }
+
+    .items-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 18px;
+    }
+    .item-card { overflow: hidden; display: flex; flex-direction: column; }
+    .item-img-wrap { position: relative; height: 175px; }
+    .item-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .img-count-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(11, 17, 26, 0.85);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+    .item-body { padding: 15px; }
+    .item-actions { display: flex; gap: 8px; margin-top: 12px; }
+
+    @media (max-width: 850px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login View -->
+  <div id="loginSection">
+    <form class="login-box glass" onsubmit="handleLogin(event)">
+      <img src="logo.jpg" alt="إنجاز" onerror="this.src='https://placehold.co/100x100/0b1320/d4af37?text=ENJAZ'">
+      <h2 style="color: var(--gold); margin-bottom: 6px;">لوحة إدارة إنجاز</h2>
+      <p style="color: var(--muted); font-size: 0.88rem; margin-bottom: 20px;">سجل الدخول لإدارة الأقسام والمحتوى والزوار</p>
+      <div class="field">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="adminEmail" placeholder="admin@enjaz.com" required>
+      </div>
+      <div class="field">
+        <label>كلمة المرور</label>
+        <input type="password" id="adminPass" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-gold" style="width:100%; margin-top:8px;">تسجيل الدخول</button>
+      <p id="loginErr" style="color:#ef4444; font-size:0.85rem; margin-top:10px;"></p>
+    </form>
+  </div>
+
+  <!-- Dashboard View -->
+  <div id="dashboardSection">
+    <div class="topbar glass">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="logo.jpg" style="width:42px; height:42px; border-radius:50%; border:1px solid var(--gold);" onerror="this.style.display='none'">
+        <strong>إدارة إنجاز العقارية</strong>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <a href="index.html" target="_blank" class="btn btn-outline" style="text-decoration:none;">معاينة الموقع ↗</a>
+        <button class="btn btn-outline" onclick="toggleTheme()">🌓</button>
+        <button class="btn btn-danger" onclick="handleLogout()">خروج</button>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+      <div class="stat-card glass">
+        <h3 id="visitorCount">0</h3>
+        <span>👁️ عدد زوار الموقع الحقيقي</span>
+        <div style="margin-top:8px;">
+          <button class="btn btn-outline btn-sm" onclick="editVisitorCount()">تعديل / تصفير العداد</button>
+        </div>
+      </div>
+      <div class="stat-card glass">
+        <h3 id="propCount">0</h3>
+        <span>🏢 إجمالي العناصر المنشورة</span>
+      </div>
+      <div class="stat-card glass">
+        <h3 id="msgCount">0</h3>
+        <span>📩 الرسائل الواردة</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Add / Edit Form with Multiple Compressed Images -->
+      <div class="panel glass">
+        <h2 id="formHeader">➕ إضافة عنصر جديد</h2>
+        <form onsubmit="saveProperty(event)">
+          <input type="hidden" id="editId">
+
+          <div class="field">
+            <label>القسم</label>
+            <select id="pType" onchange="toggleWorkshopMode()">
+              <option value="بيع">بيع</option>
+              <option value="إيجار">إيجار</option>
+              <option value="محاضر">محاضر</option>
+              <option value="ورشات">ورشات</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label id="lblTitle">العنوان / الاسم</label>
+            <input type="text" id="pTitle" placeholder="اكتب العنوان هنا..." required>
+          </div>
+
+          <!-- Real estate fields: hidden automatically when "ورشات" is selected -->
+          <div id="realEstateFields">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="field">
+                <label>نوع العملية</label>
+                <select id="pPurpose">
+                  <option value="بيع">بيع</option>
+                  <option value="إيجار">إيجار</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>المنطقة</label>
+                <input type="text" id="pLocation" placeholder="مثال: دمشق - المالكي">
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+              <div class="field">
+                <label>السعر</label>
+                <input type="text" id="pPrice" placeholder="مثال: 120,000 $">
+              </div>
+              <div class="field">
+                <label>المساحة</label>
+                <input type="text" id="pArea" placeholder="مثال: 140 م²">
+              </div>
+              <div class="field">
+                <label>الغرف</label>
+                <input type="number" id="pRooms" value="3" min="0">
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label id="lblDesc">الكتابات / التفاصيل</label>
+            <textarea id="pDesc" rows="4" placeholder="اكتب النص أو التفاصيل هنا..."></textarea>
+          </div>
+
+          <div class="field">
+            <label>صور العنصر من الاستوديو (يمكنك اختيار أكثر من صورة وتُضغط تلقائياً)</label>
+            <input type="file" id="pFile" accept="image/*" multiple onchange="handleMultipleImages(event)">
+            <small id="compressInfo" style="color:var(--gold); display:block; margin-top:4px;"></small>
+            <div class="multi-preview-grid" id="multiPreviewGrid"></div>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-gold" style="flex:1;" id="saveBtn">حفظ ونشر</button>
+            <button type="button" class="btn btn-outline" id="cancelEditBtn" style="display:none;" onclick="resetForm()">إلغاء التعديل</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Categories Manager: Rename, Change Image, Delete + Messages -->
+      <div style="display:flex; flex-direction:column; gap:22px;">
+        <div class="panel glass">
+          <h2 id="catFormTitle">📂 إدارة الأقسام (إضافة / تعديل اسم وصورة / حذف)</h2>
+          <input type="hidden" id="editCatId">
+          <div class="field">
+            <label>اسم القسم</label>
+            <input type="text" id="catNameInput" placeholder="مثال: ورشات أو قسم جديد...">
+          </div>
+          <div class="field">
+            <label>صورة القسم (مضغوطة تلقائياً من الاستوديو)</label>
+            <input type="file" id="catFileInput" accept="image/*" onchange="handleCatImage(event)">
+            <small id="catImgStatus" style="color:var(--gold); display:block; margin-top:4px;"></small>
+            <img id="catPreview" class="preview-img">
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-gold" onclick="saveCategory()" id="saveCatBtn">حفظ القسم</button>
+            <button class="btn btn-outline" id="cancelCatBtn" style="display:none;" onclick="resetCatForm()">إلغاء</button>
+          </div>
+
+          <div class="cat-cards-list" id="catList"></div>
+        </div>
+
+        <div class="panel glass" style="flex:1; max-height:330px; overflow-y:auto;">
+          <h2>📩 أحدث رسائل الزوار</h2>
+          <div id="messagesList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Published Items List -->
+    <div class="panel glass">
+      <h2>🏢 العناصر المنشورة الحالية</h2>
+      <div class="items-list" id="adminPropList"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDM0KXknr6kWS9SnCByXiL_o_7yraIbyDs",
+      authDomain: "akaryy.firebaseapp.com",
+      projectId: "akaryy",
+      storageBucket: "akaryy.firebasestorage.app",
+      messagingSenderId: "196014437536",
+      appId: "1:196014437536:web:d3c436818d6a8e27bb85c5",
+      measurementId: "G-HH55ZPLJKC"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let selectedImages = [];
+    let catCompressedImage = "";
+    let currentVisitors = 0;
+
+    const defaultCategories = [
+      { name: "بيع", image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80" },
+      { name: "إيجار", image: "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=800&q=80" },
+      { name: "محاضر", image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80" },
+      { name: "ورشات", image: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=800&q=80" }
+    ];
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("loginSection").style.display = "none";
+        document.getElementById("dashboardSection").style.display = "block";
+        initDashboardListeners();
+      } else {
+        document.getElementById("loginSection").style.display = "flex";
+        document.getElementById("dashboardSection").style.display = "none";
+      }
+    });
+
+    window.handleLogin = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById("adminEmail").value;
+      const pass = document.getElementById("adminPass").value;
+      const errEl = document.getElementById("loginErr");
+      errEl.textContent = "جاري التحقق...";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        errEl.textContent = "";
+      } catch (err) {
+        errEl.textContent = "خطأ في البريد الإلكتروني أو كلمة المرور.";
+      }
+    };
+
+    window.handleLogout = () => signOut(auth);
+
+    window.toggleWorkshopMode = function() {
+      const selectedType = (document.getElementById("pType").value || "").trim();
+      const isWorkshop = selectedType === "ورشات" || selectedType.toLowerCase().includes("workshop");
+      const reFields = document.getElementById("realEstateFields");
+
+      reFields.style.display = isWorkshop ? "none" : "block";
+      document.getElementById("pLocation").required = !isWorkshop;
+      document.getElementById("pPrice").required = !isWorkshop;
+      document.getElementById("pArea").required = !isWorkshop;
+
+      document.getElementById("lblTitle").textContent = isWorkshop ? "عنوان الورشة" : "العنوان / الاسم";
+      document.getElementById("lblDesc").textContent = isWorkshop ? "الكتابات / وصف الورشة" : "الكتابات / التفاصيل";
+    };
+
+    function compressImageFile(file, maxWidth, quality) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
+            resolve({ dataUrl, kb });
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderMultiPreviews() {
+      const grid = document.getElementById("multiPreviewGrid");
+      const info = document.getElementById("compressInfo");
+      if (!selectedImages.length) {
+        grid.innerHTML = "";
+        info.textContent = "";
+        return;
+      }
+      const totalKb = selectedImages.reduce((sum, img) => sum + (img.kb || 0), 0);
+      info.textContent = `✅ عدد الصور المختارة: ${selectedImages.length} (إجمالي تقريبي: ${totalKb} KB)`;
+      grid.innerHTML = selectedImages.map((item, idx) => `
+        <div class="thumb-box">
+          <img src="${item.dataUrl}" alt="صورة ${idx + 1}">
+          <button type="button" class="remove-thumb-btn" onclick="removeSelectedImage(${idx})" title="حذف الصورة">✕</button>
+        </div>
+      `).join("");
+    }
+
+    window.removeSelectedImage = function(index) {
+      selectedImages.splice(index, 1);
+      renderMultiPreviews();
+    };
+
+    window.handleMultipleImages = async function(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      for (const file of files) {
+        const compressed = await compressImageFile(file, 720, 0.58);
+        selectedImages.push(compressed);
+      }
+      event.target.value = "";
+      renderMultiPreviews();
+    };
+
+    window.handleCatImage = async function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const { dataUrl, kb } = await compressImageFile(file, 640, 0.62);
+      catCompressedImage = dataUrl;
+      document.getElementById("catImgStatus").textContent = `✅ تم ضغط صورة القسم (${kb} KB)`;
+      const prev = document.getElementById("catPreview");
+      prev.src = dataUrl;
+      prev.style.display = "block";
+    };
+
+    function rebuildCategorySelect(firestoreCats) {
+      const pType = document.getElementById("pType");
+      const prevVal = pType.value;
+      const names = new Set(["بيع", "إيجار", "محاضر", "ورشات"]);
+      firestoreCats.forEach(c => { if (c.name) names.add(c.name); });
+
+      pType.innerHTML = Array.from(names).map(n => `<option value="${n}">${n}</option>`).join("");
+      if (prevVal && names.has(prevVal)) {
+        pType.value = prevVal;
+      }
+      toggleWorkshopMode();
+    }
+
+    function initDashboardListeners() {
+      onSnapshot(doc(db, "settings", "stats"), (snap) => {
+        currentVisitors = snap.exists() ? (snap.data().visitors || 0) : 0;
+        document.getElementById("visitorCount").textContent = currentVisitors;
+      });
+
+      onSnapshot(collection(db, "categories"), async (snap) => {
+        if (snap.empty && !sessionStorage.getItem("enjaz_cats_seeded_final")) {
+          sessionStorage.setItem("enjaz_cats_seeded_final", "1");
+          for (const c of defaultCategories) {
+            await addDoc(collection(db, "categories"), c);
+          }
+          return;
+        }
+
+        const catList = document.getElementById("catList");
+        catList.innerHTML = "";
+        const loadedCats = [];
+
+        snap.forEach((docSnap) => {
+          const cat = { id: docSnap.id, ...docSnap.data() };
+          loadedCats.push(cat);
+
+          const row = document.createElement("div");
+          row.className = "cat-row";
+          row.innerHTML = `
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="${cat.image || 'https://placehold.co/80x80/121a26/d4af37?text=CAT'}" alt="${cat.name}">
+              <strong>${cat.name}</strong>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick='editCategory(${JSON.stringify(cat).replace(/'/g, "&#39;")})'>✏️ تعديل</button>
+              <button class="btn btn-danger" onclick="deleteCategory('${cat.id}')">🗑️ حذف</button>
+            </div>
+          `;
+          catList.appendChild(row);
+        });
+
+        rebuildCategorySelect(loadedCats);
+      });
+
+      onSnapshot(collection(db, "properties"), (snap) => {
+        document.getElementById("propCount").textContent = snap.size;
+        const container = document.getElementById("adminPropList");
+        container.innerHTML = "";
+
+        snap.forEach((docSnap) => {
+          const item = { id: docSnap.id, ...docSnap.data() };
+          const imgs = Array.isArray(item.images) && item.images.length
+            ? item.images
+            : (item.image ? [item.image] : ['https://placehold.co/400x250/121a26/d4af37?text=ENJAZ']);
+          const isWorkshop = item.isWorkshop || item.type === "ورشات";
+
+          const card = document.createElement("div");
+          card.className = "item-card glass";
+          card.innerHTML = `
+            <div class="item-img-wrap">
+              <img src="${imgs[0]}" alt="">
+              <span class="img-count-badge">🖼️ ${imgs.length}</span>
+            </div>
+            <div class="item-body">
+              <small style="color:var(--gold); font-weight:700;">${item.type}${!isWorkshop && item.purpose ? ' • ' + item.purpose : ''}</small>
+              <h4 style="margin:4px 0;">${item.title}</h4>
+              ${!isWorkshop
+                ? `<p style="font-size:0.84rem; color:var(--muted);">📍 ${item.location || ''} | ${item.price || ''}</p>`
+                : `<p style="font-size:0.84rem; color:var(--muted);">${(item.description || '').slice(0, 90)}</p>`}
+              <div class="item-actions">
+                <button class="btn btn-outline" style="flex:1; padding:6px;" onclick='editProperty(${JSON.stringify({ ...item, images: imgs }).replace(/'/g, "&#39;")})'>✏️ تعديل</button>
+                <button class="btn btn-danger" onclick="deleteProperty('${item.id}')">🗑️ حذف</button>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      });
+
+      onSnapshot(collection(db, "messages"), (snap) => {
+        document.getElementById("msgCount").textContent = snap.size;
+        const box = document.getElementById("messagesList");
+        box.innerHTML = "";
+        snap.forEach((docSnap) => {
+          const m = docSnap.data();
+          const div = document.createElement("div");
+          div.style.cssText = "padding:10px; border-radius:10px; background:rgba(255,255,255,0.05); border:1px solid var(--border);";
+          div.innerHTML = `
+            <div style="display:flex; justify-content:space-between;">
+              <strong>${m.name}</strong>
+              <a href="tel:${m.phone}" style="color:var(--gold); text-decoration:none; font-size:0.85rem;">${m.phone}</a>
+            </div>
+            <p style="font-size:0.85rem; color:var(--muted); margin-top:4px;">${m.message}</p>
+          `;
+          box.appendChild(div);
+        });
+      });
+    }
+
+    window.editVisitorCount = async function() {
+      const val = prompt("أدخل عدد الزوار الجديد (أو 0 للتصفير):", currentVisitors);
+      if (val === null) return;
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      await setDoc(doc(db, "settings", "stats"), { visitors: num }, { merge: true });
+    };
+
+    window.saveCategory = async function() {
+      const name = document.getElementById("catNameInput").value.trim();
+      const editId = document.getElementById("editCatId").value;
+      if (!name) return alert("يرجى إدخال اسم القسم");
+
+      const payload = { name };
+      if (catCompressedImage) {
+        payload.image = catCompressedImage;
+      } else if (!editId) {
+        payload.image = "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80";
+      }
+
+      if (editId) {
+        await updateDoc(doc(db, "categories", editId), payload);
+      } else {
+        await addDoc(collection(db, "categories"), payload);
+      }
+      resetCatForm();
+    };
+
+    window.editCategory = function(cat) {
+      document.getElementById("editCatId").value = cat.id;
+      document.getElementById("catNameInput").value = cat.name;
+      catCompressedImage = "";
+      const prev = document.getElementById("catPreview");
+      if (cat.image) {
+        prev.src = cat.image;
+        prev.style.display = "block";
+      }
+      document.getElementById("catImgStatus").textContent = "اختر صورة جديدة لتغيير صورة القسم";
+      document.getElementById("catFormTitle").textContent = "✏️ تعديل القسم";
+      document.getElementById("saveCatBtn").textContent = "تحديث القسم";
+      document.getElementById("cancelCatBtn").style.display = "inline-block";
+    };
+
+    window.resetCatForm = function() {
+      document.getElementById("editCatId").value = "";
+      document.getElementById("catNameInput").value = "";
+      document.getElementById("catFileInput").value = "";
+      document.getElementById("catImgStatus").textContent = "";
+      document.getElementById("catPreview").style.display = "none";
+      catCompressedImage = "";
+      document.getElementById("catFormTitle").textContent = "📂 إدارة الأقسام (إضافة / تعديل اسم وصورة / حذف)";
+      document.getElementById("saveCatBtn").textContent = "حفظ القسم";
+      document.getElementById("cancelCatBtn").style.display = "none";
+    };
+
+    window.deleteCategory = async function(id) {
+      if (confirm("هل أنت متأكد من حذف هذا القسم؟")) {
+        await deleteDoc(doc(db, "categories", id));
+      }
+    };
+
+    window.saveProperty = async function(e) {
+      e.preventDefault();
+      const editId = document.getElementById("editId").value;
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الحفظ...";
+
+      const typeVal = document.getElementById("pType").value;
+      const isWorkshop = typeVal === "ورشات" || typeVal.toLowerCase().includes("workshop");
+
+      const payload = {
+        title: document.getElementById("pTitle").value.trim(),
+        type: typeVal,
+        isWorkshop: isWorkshop,
+        description: document.getElementById("pDesc").value.trim(),
+        updatedAt: serverTimestamp()
+      };
+
+      if (!isWorkshop) {
+        payload.purpose = document.getElementById("pPurpose").value;
+        payload.location = document.getElementById("pLocation").value.trim();
+        payload.price = document.getElementById("pPrice").value.trim();
+        payload.area = document.getElementById("pArea").value.trim();
+        payload.rooms = Number(document.getElementById("pRooms").value || 0);
+      } else {
+        payload.purpose = "";
+        payload.location = "";
+        payload.price = "";
+        payload.area = "";
+        payload.rooms = 0;
+      }
+
+      if (selectedImages.length > 0) {
+        const urls = selectedImages.map(i => i.dataUrl);
+        payload.images = urls;
+        payload.image = urls[0];
+      } else if (!editId) {
+        const fallbackImg = isWorkshop
+          ? "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=800&q=80"
+          : "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80";
+        payload.images = [fallbackImg];
+        payload.image = fallbackImg;
+      }
+
+      try {
+        if (editId) {
+          await updateDoc(doc(db, "properties", editId), payload);
+        } else {
+          await addDoc(collection(db, "properties"), payload);
+        }
+        resetForm();
+        alert("تم الحفظ والنشر بنجاح!");
+      } catch (err) {
+        alert("حدث خطأ أثناء الحفظ: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ ونشر";
+      }
+    };
+
+    window.editProperty = function(item) {
+      document.getElementById("editId").value = item.id;
+      document.getElementById("pType").value = item.type || "بيع";
+      toggleWorkshopMode();
+
+      document.getElementById("pTitle").value = item.title || "";
+      document.getElementById("pDesc").value = item.description || "";
+
+      if (!(item.isWorkshop || item.type === "ورشات")) {
+        document.getElementById("pPurpose").value = item.purpose || "بيع";
+        document.getElementById("pLocation").value = item.location || "";
+        document.getElementById("pPrice").value = item.price || "";
+        document.getElementById("pArea").value = item.area || "";
+        document.getElementById("pRooms").value = item.rooms || 0;
+      }
+
+      const existingImgs = Array.isArray(item.images) && item.images.length
+        ? item.images
+        : (item.image ? [item.image] : []);
+      selectedImages = existingImgs.map(url => ({ dataUrl: url, kb: 0 }));
+      renderMultiPreviews();
+
+      document.getElementById("formHeader").textContent = "✏️ تعديل العنصر";
+      document.getElementById("saveBtn").textContent = "تحديث البيانات";
+      document.getElementById("cancelEditBtn").style.display = "inline-block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.resetForm = function() {
+      document.getElementById("editId").value = "";
+      document.querySelector("form").reset();
+      selectedImages = [];
+      renderMultiPreviews();
+      document.getElementById("formHeader").textContent = "➕ إضافة عنصر جديد";
+      document.getElementById("saveBtn").textContent = "حفظ ونشر";
+      document.getElementById("cancelEditBtn").style.display = "none";
+      toggleWorkshopMode();
+    };
+
+    window.deleteProperty = async function(id) {
+      if (confirm("هل أنت متأكد من حذف هذا العنصر؟")) {
+        await deleteDoc(doc(db, "properties", id));
+      }
+    };
+
+    toggleWorkshopMode();
+  </script>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.setAttribute("data-theme", html.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    }
+  </script>
+</body>
+</html>
